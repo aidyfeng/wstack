@@ -1,7 +1,7 @@
 ---
 name: standard-code-conventions
 description: >
-  命名：新建 Python 或 TypeScript 的类、文件、表、迁移时使用。日志：配置 structlog
+  命名：新建 Python 或 TypeScript 的类、文件、表、迁移，或约定仓库路径、生成物和检查脚本时使用。日志：配置 structlog
   字段，或凭健康检查判断服务是否就绪时使用。
 ---
 
@@ -61,6 +61,12 @@ Python 写全量 type hint，TypeScript 用 strict mode。参数用具体类型�
 领域实体用 `@dataclass`。请求/响应 schema 和配置用 pydantic。
 
 当次删掉这次改动留下的、不再被引用的函数、import、常量。
+
+## 仓库文件
+
+文件和目录名不含控制字符，不使用 Windows 保留名（`nul`、`con`、`aux`、`prn`、`com1` 至 `com9`、`lpt1` 至 `lpt9`）。不建 `X/X/` 同名嵌套目录。
+
+版本文件、构建产物等生成物写进 `.gitignore`，不入库。检查脚本放在 `scripts/checks/<name>.py`，测试与脚本同名。由 [standard-quality-gates 的路径检查](../standard-quality-gates/SKILL.md#仓库卫生与文档引用) 强制执行。
 
 ## 结构化日志
 

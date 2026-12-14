@@ -30,17 +30,17 @@ Cursor、Grok Build 和仅用 Skills CLI 安装的客户端保留按需技能加
 | --- | --- |
 | `standard-api-security-baseline` | Web/API 安全基线：会话、越权、CORS、密钥、限流、PII |
 | `standard-celery-task-queue` | Celery worker：超时、重试、幂等、fork 后的数据库连接 |
-| `standard-code-conventions` | Python + TypeScript 命名、风格、结构化日志 |
-| `standard-dev-workflow` | 提交说明、bugfix 流程、pre-commit、评审 |
+| `standard-code-conventions` | Python + TypeScript 命名、风格、仓库文件、结构化日志 |
+| `standard-dev-workflow` | 提交说明、bugfix 流程、pre-commit、PR 合并与评审 |
 | `standard-fastapi-ddd-backend` | FastAPI + SQLAlchemy(async) + DDD 分层 |
 | `standard-frontend-monorepo` | 前端 monorepo：站点、后台、小程序、App 与共享包 |
 | `standard-graph-workflow-editor` | React Flow 图编辑器：草稿/发布与图校验 |
 | `standard-llm-workflow-runtime` | LLM 工作流执行：state、节点注册、SSE |
-| `standard-multi-agent-delivery` | 开发任务隔离、垂直切片拆分、worktree 拓扑、异构模型路由与对抗审查 |
+| `standard-multi-agent-delivery` | 开发任务隔离、垂直切片拆分、worktree 拓扑、异构模型路由、对抗审查、无人值守运行与合入 |
 | `standard-multi-provider-auth` | 大陆多渠道登录：手机号主身份、provider 抽象 |
 | `standard-multitenant-isolation` | 多租户隔离：每条查询带租户过滤 |
 | `standard-payment-integration` | 支付通道：幂等、回调验签、查单对账 |
-| `standard-quality-gates` | lint、类型与构建检查、CI 门禁、行为证据与 pstack 依赖 |
+| `standard-quality-gates` | lint、类型与构建检查、统一 CI 入口、仓库卫生、文档引用、构建期派生值、行为证据与 pstack 依赖 |
 | `standard-react-conventions` | 四端通用 React：状态、React Query、API 客户端 |
 | `standard-react-native-app` | Expo 用户应用，含 iOS、Android 和网页版 |
 | `standard-react-ops-console` | 运营后台 React SPA，与用户前端分开部署 |

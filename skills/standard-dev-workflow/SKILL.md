@@ -1,7 +1,7 @@
 ---
 name: standard-dev-workflow
 description: >
-  提交：写 Conventional Commits、确认根因后修 bug、核对 pre-commit 的 files 覆盖，或给评审意见分级时使用。
+  写 Conventional Commits、确认根因后修 bug、核对 pre-commit 的 files 覆盖、配置 PR 模板与合并脚本、写评审结论或给评审意见分级时使用。
 ---
 
 # 开发协作流程
@@ -41,6 +41,24 @@ refactor(auth)!: migrate session storage backend
 
 BREAKING CHANGE: 旧的会话记录在升级后失效，用户需重新登录
 ```
+
+## 合并与评审流程
+
+**合并入口。** 每个仓库只设一个合并脚本（如 `scripts/merge_pr.py`），人和 agent 都不手动合并。脚本按以下步骤执行：
+
+1. 固定当前 `main` 快照，检查 PR 是否已包含该快照。若落后，在临时 worktree 中 rebase 到该快照，用 `--force-with-lease=<ref>:<sha>` 推回 PR 分支。
+2. 等待当前 PR head 的 Quality 成功，再用 `--match-head-commit` 指定该 head 合并。等待期间若 `main` 前进，从第一步重来，最多重试 3 次。
+3. 发生冲突、重试耗尽或他人推送了新的 PR head 时，立即中止并退回 builder。
+
+**提交信息。** squash 默认取 PR 标题和正文（仓库设置 `PR_TITLE` 和 `PR_BODY`）。合并脚本不传 `--subject` 或 `--body`。PR 标题格式由统一质量入口校验。
+
+**一个 PR 一个 verifier。** 派发时指定 verifier，从首次评审到合并不换人。verifier 只能通过合并脚本将无冲突的 rebase 结果推回该 PR 分支，不手写代码，不推其他提交。评审通过后，builder 不再向该 PR 推送提交。确需改动时重新进入评审。
+
+**评审结论。** 首行写 `Verdict: PASS head=<完整 sha>` 或 `Verdict: CHANGES head=<完整 sha>`，再写分级意见和说明。更正时另发一条 Verdict，以最后一条为准。rebase 后用 `git range-diff` 比对补丁，无实质差异可沿用结论，否则重新评审。
+
+**PR 模板。** 只保留不随提交变化的字段，不手填 head 和 Quality run。用 `gh pr checks` 查看 Quality 结果，用 `git range-diff` 核对提交变化。
+
+**规则变更。** 一次只改一个流程变量，在仓库脚本和对照表里维护规则，不写进 agent 人设。变更时提供迁移办法：宽限期内检查同时接受新旧产物，报错写明要撤掉哪个提交、用什么命令。在途 PR 清零后再收紧检查。
 
 ## Bugfix
 
