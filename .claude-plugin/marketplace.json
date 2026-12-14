@@ -11,7 +11,7 @@
       "description": "后端、前端、移动端、支付、安全与工程流程规范。",
       "source": "./",
       "category": "development",
-      "version": "0.1.0",
+      "version": "0.1.3",
       "author": {
         "name": "ZHIRONG"
       }

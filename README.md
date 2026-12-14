@@ -50,4 +50,4 @@ Cursor、Grok Build 和仅用 Skills CLI 安装的客户端保留按需技能加
 | `standard-web-crawler` | 爬虫：去重、边界、robots、重试、增量 |
 | `standard-websocket-realtime` | WebSocket：频道、心跳、重连、多进程广播 |
 
-检查技能清单：`python3 scripts/check.py`；检查开关行为：`python3 -m unittest discover -s scripts -p 'test_wayne_mode.py'`。
+检查技能清单与各客户端插件清单的版本一致：`python3 scripts/check.py`；检查开关行为：`python3 -m unittest discover -s scripts -p 'test_wayne_mode.py'`。
