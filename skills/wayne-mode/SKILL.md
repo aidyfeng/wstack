@@ -3,7 +3,7 @@ name: wayne-mode
 description: >-
   ZHIRONG 的工作方式。行为按当前会话的 poteto-mode，领域规范按 wstack 的 standard skill。
   用户提到 ZHIRONG、/wayne-mode，或要求按他的方式做事时使用。
-  修改项目代码、做登录、网页或 App、支付、多租户、用户编排的工作流、Celery、Redis、数据库建模、项目结构、质量门，或拆分大任务、多模型并行开发、跨模型对抗审查时也先读本技能，按 playbooks/ 选。
+  修改项目代码、做登录、网页或 App、支付、多租户、用户编排的工作流、Celery、Redis、数据库建模、项目结构、仓库文件规范、质量门、PR 合并与评审，或拆分大任务、多模型并行开发、无人值守运行、跨模型对抗审查时也先读本技能，按 playbooks/ 选。
 ---
 
 # wayne-mode
@@ -35,12 +35,12 @@ description: >-
 | Redis 缓存、限流、幂等 | [redis](playbooks/redis.md) |
 | 表、列、迁移、Repository | [persistence](playbooks/persistence.md) |
 | 仓库目录、模块分层、包边界 | [structure](playbooks/structure.md) |
-| lint、类型检查、CI 门禁、验证范围与交付证据 | [quality](playbooks/quality.md) |
-| 开发任务隔离、拆分大任务、多模型并行开发、跨模型对抗审查 | [orchestration](playbooks/orchestration.md) |
+| lint、类型检查、CI 门禁、仓库卫生、文档引用、构建期派生值、验证范围与交付证据 | [quality](playbooks/quality.md) |
+| 开发任务隔离、拆分大任务、多模型并行开发、无人值守运行、跨模型对抗审查 | [orchestration](playbooks/orchestration.md) |
 | WebSocket 频道、心跳、多进程广播 | `standard-websocket-realtime` |
 | 爬虫 | `standard-web-crawler` |
-| 提交说明、pre-commit、评审 | `standard-dev-workflow` |
-| Python / TypeScript 命名与日志 | `standard-code-conventions` |
+| 提交说明、pre-commit、PR 合并与评审 | `standard-dev-workflow` |
+| Python / TypeScript 命名与日志、仓库文件规范 | `standard-code-conventions` |
 
 ## 4. 沟通与决策
 
@@ -55,6 +55,6 @@ description: >-
 
 目录、命名、日志和包边界以上表点名的 standard skill 为准。规范没写到的决定，用 poteto-mode 里已经读过的原则。规范要求的层保留。
 
-提交说明、bugfix 步骤、pre-commit 的覆盖和评审分级以 `standard-dev-workflow` 为准。提交前用 pstack 的 `deslop`。评审前用 `no-comments`。PR 正文用 `technical-writing`。
+提交说明、bugfix 步骤、pre-commit 的覆盖、PR 合并与评审分级以 `standard-dev-workflow` 为准。提交前用 pstack 的 `deslop`。评审前用 `no-comments`。PR 正文用 `technical-writing`。
 
 多任务垂直拆分、worktree 拓扑、跨家族模型路由和对抗审查门禁以 `standard-multi-agent-delivery` 为准，从 [orchestration](playbooks/orchestration.md) 进入。对应环节的具体执行手法优先用该标准点名的 pstack 技能。
