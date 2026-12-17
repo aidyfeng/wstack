@@ -3,7 +3,7 @@ name: wayne-mode
 description: >-
   ZHIRONG 的工作方式。行为按当前会话的 poteto-mode，领域规范按 wstack 的 standard skill。
   用户提到 ZHIRONG、/wayne-mode，或要求按他的方式做事时使用。
-  修改项目代码、做登录、网页或 App、支付、多租户、用户编排的工作流、Celery、Redis、数据库建模、项目结构、仓库文件规范、质量门、PR 合并与评审，或拆分大任务、多模型并行开发、无人值守运行、跨模型对抗审查时也先读本技能，按 playbooks/ 选。
+  设计、修改、评审或验证项目功能，以及处理工程规范、质量门、PR 合并和多 Agent 协作时，按实际任务选择对应规范。
 ---
 
 # wayne-mode
@@ -20,20 +20,22 @@ description: >-
 
 第一次编辑前确认执行会话所在分支。从仓库默认分支开始开发时，先创建独立 Git worktree 并绑定执行会话。已在适合本任务的非默认分支上开发时，可以继续使用当前目录。独立切片并行写入时分别使用独立 worktree。只读调研和评审可复用已有目录，转为开发时再按分支判断。主会话直做、派发子任务和 pstack 工作流均按 [orchestration](playbooks/orchestration.md) 执行。
 
-## 3. 始终按本表叠加领域规范
+## 3. 按任务选择领域规范
 
-无论底层 `poteto-mode` 是否可用，都要先查下表。命中任务就先读对应 Playbook，再打开它点名的 `standard-*` 技能，把约束叠加到当前任务上。适用性只在这里定，各 standard skill 只写做法。
+会话已有本文件时直接复用。只核对现有事实（如按钮名称）时，直接查对应材料。需要判断规范或做设计、修改、评审、验证时，按本轮涉及的行为和交付要求选择下表中的条目。任务范围变化时补读新涉及的规范。
+
+有 Playbook 的条目先按它判断哪些 `standard-*` 适用，只读相关章节。无论 `poteto-mode` 是否可用，都遵守适用的领域约束和项目门禁。在系统、安全和权限边界内，用户当前指令优先于技能指令。
 
 | 任务 | 打开 |
 | --- | --- |
-| 登录、注册、会话、谁签发 token | [login](playbooks/login.md) |
-| 网页、App、后台、小程序 | [frontend](playbooks/frontend.md) |
+| 登录、注册、会话签发或身份认证流程 | [login](playbooks/login.md) |
+| 网页、App、后台或小程序的界面、交互、前端架构或构建 | [frontend](playbooks/frontend.md) |
 | 支付、订阅、回调、权益到账 | [payment](playbooks/payment.md) |
 | SaaS 租户、组织、工作空间 | [tenancy](playbooks/tenancy.md) |
 | 用户编排的工作流，含不接大模型的图 | [workflow](playbooks/workflow.md) |
 | 异步任务、定时任务、独立 worker | [celery](playbooks/celery.md) |
 | Redis 缓存、限流、幂等 | [redis](playbooks/redis.md) |
-| 表、列、迁移、Repository | [persistence](playbooks/persistence.md) |
+| 表、列、索引、迁移、Repository 或事务边界 | [persistence](playbooks/persistence.md) |
 | 仓库目录、模块分层、包边界 | [structure](playbooks/structure.md) |
 | lint、类型检查、CI 门禁、仓库卫生、文档引用、构建期派生值、验证范围与交付证据 | [quality](playbooks/quality.md) |
 | 开发任务隔离、拆分大任务、多模型并行开发、无人值守运行、跨模型对抗审查 | [orchestration](playbooks/orchestration.md) |

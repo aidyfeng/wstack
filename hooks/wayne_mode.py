@@ -42,6 +42,7 @@ def write_bool(path, key, value):
 
 
 def emit(client, event, context=None, warning=None):
+    out: dict[str, object]
     if client == "agy":
         text = warning if warning is not None else context
         out = {"injectSteps": [{"systemMessage": {"systemMessage": text}}]} if text else {}
@@ -115,6 +116,9 @@ def main():
         context = "这是 wayne-mode 控制命令，只需简短确认，不要加载或执行同名技能。当前会话：" + status + "；新会话默认：" + ("开启" if default else "关闭") + "。"
         if action == "invalid":
             context += " 用法：/wayne-mode on|off|status|default on|default off。"
+    elif client == "codex" and is_prompt and enabled:
+        print("{}")
+        return
     else:
         context = ""
     if enabled and (not control or action == "on"):
