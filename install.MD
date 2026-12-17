@@ -58,7 +58,7 @@ agy plugin install https://github.com/cursor/plugins/tree/main/pstack
 | 客户端 / 安装方式 | 本仓库的自动开关支持 |
 | --- | --- |
 | Claude Code 插件 | 支持；恢复及压缩后的 `SessionStart` 按会话状态重新注入 |
-| Codex 插件 | 支持；须允许 hooks 并审查、信任插件 hook；恢复及压缩后保持会话状态 |
+| Codex 插件 | 需允许并信任两个 hook。开启时在 `SessionStart`（含恢复和压缩）及手动开启时加载全文，普通提问不重复加载。关闭时保留停用提示。 |
 | Antigravity (`agy`) 插件 | 支持；通过 `SessionStart` 与 `PreInvocation` 注入并持久化会话状态 |
 | Cursor 插件 | 保留按需技能；不注册自动开关 |
 | Grok Build 插件 | 保留按需技能；这两个事件不支持所需的上下文注入 |

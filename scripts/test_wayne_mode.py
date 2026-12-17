@@ -41,6 +41,18 @@ class HookTests(unittest.TestCase):
             return out['injectSteps'][0]['systemMessage']['systemMessage']
         return out['hookSpecificOutput']['additionalContext']
 
+    def test_codex_loads_rules_at_session_boundaries(self):
+        rules = (ROOT / 'skills/wayne-mode/SKILL.md').read_text(encoding='utf-8')
+        for source in ('startup', 'resume', 'compact', 'clear'):
+            with self.subTest(source=source):
+                self.assertEqual(self.context(event='SessionStart', source=source).count(rules), 1)
+                self.assertEqual(self.call(prompt='这个按钮叫什么？'), {})
+                self.assertEqual(self.call(prompt='调整登录流程'), {})
+        self.assertNotIn(rules, self.context(prompt='/wayne-mode status'))
+        self.assertIn('已关闭', self.context(prompt='/wayne-mode off'))
+        self.assertEqual(self.context(prompt='/wayne-mode on').count(rules), 1)
+        self.assertEqual(self.call(prompt='继续'), {})
+
     def test_injection_and_snapshots(self):
         text = self.context(event='SessionStart')
         self.assertIn((ROOT / 'skills/wayne-mode/SKILL.md').read_text(encoding='utf-8'), text)
@@ -53,13 +65,15 @@ class HookTests(unittest.TestCase):
         self.assertIn('当前会话：关闭', self.context(prompt='/wayne-mode default on'))
         self.assertIn('# wayne-mode', self.context(prompt='/wstack:wayne-mode on'))
         self.assertIn('当前会话：开启', self.context(prompt='/wayne-mode default off'))
-        self.assertIn('# wayne-mode', self.context(prompt='普通消息'))
+        self.assertEqual(self.call(prompt='普通消息'), {})
         self.assertIn('已关闭', self.context(sid='b', event='SessionStart'))
         self.assertIn('当前会话：关闭', self.context(sid='b', prompt='/wayne-mode default on'))
         self.assertIn('已关闭', self.context(sid='b', prompt='普通消息'))
         self.assertIn('# wayne-mode', self.context(sid='c', event='SessionStart'))
         self.assertIn('# wayne-mode', self.context(client='claude', event='SessionStart'))
+        self.assertIn('# wayne-mode', self.context(client='claude', prompt='普通消息'))
         self.assertIn('# wayne-mode', self.context(client='agy', event='SessionStart'))
+        self.assertIn('# wayne-mode', self.context(client='agy', prompt='普通消息', invocationNum=0))
         self.assertIn('当前会话：关闭', self.context(client='agy', prompt='/wayne-mode off'))
         self.assertIn('已关闭', self.context(client='agy', prompt='普通消息', invocationNum=0))
         self.assertEqual(self.call(client='agy', prompt='/wayne-mode on', invocationNum=1), {})
@@ -74,7 +88,7 @@ class HookTests(unittest.TestCase):
     def test_strict_commands(self):
         for prompt in ('解释 /wayne-mode off', '/wayne-mode off\n', '```\n/wayne-mode off\n```', '/wayne-mode off 做任务', '/wayne-mode off extra', '/wayne-mode default off extra'):
             with self.subTest(prompt=prompt):
-                self.assertNotIn('控制命令', self.context(prompt=prompt))
+                self.assertEqual(self.call(prompt=prompt), {})
                 self.assertIn('当前会话：开启', self.context(prompt='/wayne-mode status'))
         for prompt in ('/wayne-mode', '/wayne-mode nonsense', '/wayne-mode default maybe'):
             self.assertIn('用法：', self.context(prompt=prompt))
@@ -102,7 +116,7 @@ class HookTests(unittest.TestCase):
         copied.parent.mkdir(parents=True)
         shutil.copy(SCRIPT, copied)
         sessions.unlink()
-        self.assertIn('systemMessage', self.call(script=copied))
+        self.assertIn('systemMessage', self.call(script=copied, event='SessionStart'))
         self.assertIn('缺少会话标识', self.context(client='agy', sid=None))
         self.assertIn('读取或保存失败', self.context(client='agy', raw='{'))
         for bad_inv in (-1, '0', True):
@@ -139,6 +153,7 @@ class HookTests(unittest.TestCase):
 
     def test_paths_and_manifests(self):
         spec = importlib.util.spec_from_file_location('wayne_mode', SCRIPT)
+        assert spec is not None and spec.loader is not None
         mod = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(mod)
         with patch.object(mod.sys, 'platform', 'darwin'), patch.object(mod.Path, 'home', return_value=Path('/home/test')):

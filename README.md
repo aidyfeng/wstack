@@ -10,7 +10,9 @@
 
 ## wayne-mode 自动启用
 
-Claude Code、Codex 和 Antigravity (`agy`) 插件通过 `SessionStart` 默认开启 wayne-mode，直接注入 [SKILL.md](skills/wayne-mode/SKILL.md) 的实际正文；规则只维护这一份。恢复会话或压缩上下文后，按当前会话状态重新注入。需要 Python 3 在客户端的非交互环境 `PATH` 上，并允许插件运行 hook。
+Claude Code、Codex 和 Antigravity (`agy`) 插件默认在 `SessionStart` 加载 [SKILL.md](skills/wayne-mode/SKILL.md)。恢复会话或压缩上下文后，按当前会话状态重新加载。需要 Python 3 在客户端的非交互环境 `PATH` 上，并允许插件运行 hook。
+
+Codex 在普通提问时复用会话中的规则，按任务查阅相关规范。手动执行 `/wayne-mode on` 会重新加载全文。
 
 | 会话消息 | 效果 |
 | --- | --- |
