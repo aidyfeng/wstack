@@ -30,6 +30,7 @@ Cursor、Grok Build 和仅用 Skills CLI 安装的客户端保留按需技能加
 
 | skill | 何时用 |
 | --- | --- |
+| [`orchestration`](skills/orchestration/SKILL.md) | 让主会话担任开发总控，分派开发 thread 与 worktree，并安排独立校验和交付 |
 | `standard-api-security-baseline` | Web/API 安全基线：会话、越权、CORS、密钥、限流、PII |
 | `standard-celery-task-queue` | Celery worker：超时、重试、幂等、fork 后的数据库连接 |
 | `standard-code-conventions` | Python + TypeScript 命名、风格、仓库文件、结构化日志 |
