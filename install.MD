@@ -226,7 +226,7 @@ agy plugin install /path/to/wstack
 
 也可在 `agy` 交互会话中执行 `/plugin install https://github.com/aidyfeng/wstack`。只安装到单个项目时，可将插件目录放到项目根目录下的 `.agents/plugins/wstack`。
 
-安装后运行 `agy plugin list` 确认 `wstack` 为 `enabled` 且识别到 22 个 skills 与 1 个 hook；在交互会话中可用 `/hooks` 检查 `wayne-mode` 的 `SessionStart` 与 `PreInvocation` hook，并发送 `/wayne-mode status`（若不想触发 TUI 的 `/` 技能补全菜单，也可像 Codex 一样在前面加一个空格发送 ` /wayne-mode status`）检查会话开关。
+安装后运行 `agy plugin list` 确认 `wstack` 为 `enabled`。在交互会话中确认技能列表包含 `orchestration`，并用 `/hooks` 检查 `wayne-mode` 的 `SessionStart` 与 `PreInvocation` hook。发送 `/wayne-mode status` 检查会话开关。如果 TUI 弹出 `/` 技能补全菜单，在命令前加一个空格再发送。
 
 ### 卸载
 
