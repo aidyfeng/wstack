@@ -2,6 +2,10 @@
 
 质量门与验证从 [quality playbook](skills/wayne-mode/playbooks/quality.md) 进入，开发任务隔离与多 Agent 协同交付从 [orchestration playbook](skills/wayne-mode/playbooks/orchestration.md) 进入。wstack 保存通用通过条件，项目保存检查命令和真实应用验证入口。`wayne-mode` 叠在 `poteto-mode` 之上运行，两层同时生效；本插件不包含 pstack，会话里未注入时先查找并读取已安装 pstack 的 `poteto-mode/SKILL.md`，读取失败时降级为仅按本插件规范继续，但无论底层是否可用，命中领域任务都按 `wayne-mode` 路由表叠加对应 standard skill。
 
+编排总控调度、按已有证据初审并汇总。各切片、返修及集成均由与总控和实现者不同家族的独立会话验收。未配置专属验收角色时，按本机 `interrogate reviewers` 顺序选模，再以 `arena cross-judge pool` 按家族去重补位。重试沿用同一顺序和家族限制，禁止擅自换模型。无合格模型时标记为未验收。详见[编排独立验收](skills/standard-multi-agent-delivery/SKILL.md#编排独立验收)。
+
+日常小改、自测和真机试验默认不派发代码审查或复审，独立验收照常进行。正式准备创建 PR 时，集中审查每个 PR 的最终完整差异。用户明确要求时才提前审查。已开 PR 后补改按项目规则先复审再推送。见 [PR 代码审查](skills/standard-multi-agent-delivery/SKILL.md#pr-代码审查)。
+
 ## 安装与卸载
 
 **先在当前客户端安装 P Stack，再安装 wstack。** 本插件不包含或自动安装 P Stack。
@@ -30,7 +34,7 @@ Cursor、Grok Build 和仅用 Skills CLI 安装的客户端保留按需技能加
 
 | skill | 何时用 |
 | --- | --- |
-| [`orchestration`](skills/orchestration/SKILL.md) | 让主会话担任开发总控，分派开发 thread 与 worktree，并安排独立校验和交付 |
+| [`orchestration`](skills/orchestration/SKILL.md) | 让主会话担任开发总控，分派开发 thread 与 worktree，安排异族模型独立验收并汇总交付 |
 | `standard-api-security-baseline` | Web/API 安全基线：会话、越权、CORS、密钥、限流、PII |
 | `standard-celery-task-queue` | Celery worker：超时、重试、幂等、fork 后的数据库连接 |
 | `standard-code-conventions` | Python + TypeScript 命名、风格、仓库文件、结构化日志 |
@@ -39,7 +43,7 @@ Cursor、Grok Build 和仅用 Skills CLI 安装的客户端保留按需技能加
 | `standard-frontend-monorepo` | 前端 monorepo：站点、后台、小程序、App 与共享包 |
 | `standard-graph-workflow-editor` | React Flow 图编辑器：草稿/发布与图校验 |
 | `standard-llm-workflow-runtime` | LLM 工作流执行：state、节点注册、SSE |
-| `standard-multi-agent-delivery` | 开发任务隔离、垂直切片拆分、worktree 拓扑、异构模型路由、对抗审查、无人值守运行与合入 |
+| `standard-multi-agent-delivery` | 开发任务隔离、垂直切片拆分、worktree 拓扑、异构模型路由、对抗审查、独立验收、无人值守运行与合入 |
 | `standard-multi-provider-auth` | 大陆多渠道登录：手机号主身份、provider 抽象 |
 | `standard-multitenant-isolation` | 多租户隔离：每条查询带租户过滤 |
 | `standard-payment-integration` | 支付通道：幂等、回调验签、查单对账 |
@@ -53,4 +57,4 @@ Cursor、Grok Build 和仅用 Skills CLI 安装的客户端保留按需技能加
 | `standard-web-crawler` | 爬虫：去重、边界、robots、重试、增量 |
 | `standard-websocket-realtime` | WebSocket：频道、心跳、重连、多进程广播 |
 
-检查技能清单与各客户端插件清单的版本一致：`python3 scripts/check.py`；检查开关行为：`python3 -m unittest discover -s scripts -p 'test_wayne_mode.py'`。
+运行 `python3 scripts/check.py` 检查技能清单、编排的验收与审查路由和各客户端插件版本。运行 `python3 -B -m unittest discover -s scripts -p 'test_*.py'` 检查开关行为与编排文档的正反例。
