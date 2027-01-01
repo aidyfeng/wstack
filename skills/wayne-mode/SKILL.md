@@ -44,7 +44,7 @@ description: >-
 | 表、列、索引、迁移、Repository 或事务边界 | [persistence](playbooks/persistence.md) |
 | 仓库目录、模块分层、包边界 | [structure](playbooks/structure.md) |
 | lint、类型检查、CI 门禁、仓库卫生、文档引用、构建期派生值、验证范围与交付证据 | [quality](playbooks/quality.md) |
-| 开发任务隔离、拆分大任务、多模型并行开发、无人值守运行、跨模型对抗审查 | [orchestration](playbooks/orchestration.md) |
+| 开发任务隔离、拆分大任务、多模型并行开发、无人值守运行、跨模型对抗审查和独立验收 | [orchestration](playbooks/orchestration.md) |
 | WebSocket 频道、心跳、多进程广播 | `standard-websocket-realtime` |
 | 爬虫 | `standard-web-crawler` |
 | 提交说明、pre-commit、PR 合并与评审 | `standard-dev-workflow` |
@@ -65,4 +65,6 @@ description: >-
 
 提交说明、bugfix 步骤、pre-commit 的覆盖、PR 合并与评审分级以 `standard-dev-workflow` 为准。提交前用 pstack 的 `deslop`。评审前用 `no-comments`。PR 正文用 `technical-writing`。
 
-多任务垂直拆分、worktree 拓扑、跨家族模型路由和对抗审查门禁以 `standard-multi-agent-delivery` 为准，从 [orchestration](playbooks/orchestration.md) 进入。对应环节的具体执行手法优先用该标准点名的 pstack 技能。
+多任务垂直拆分、worktree 拓扑和跨家族模型路由以 `standard-multi-agent-delivery` 为准，从 [orchestration](playbooks/orchestration.md) 进入。日常迭代、试验和验收默认不触发代码审查，用户明确要求时才提前审查。正式准备创建 PR 时按 [PR 代码审查](../standard-multi-agent-delivery/SKILL.md#pr-代码审查)集中审查整份差异，已开 PR 后补改按项目规则先复审再推送。
+
+编排总控只调度、按已有证据初审并汇总。每个切片、返修及集成须由与实现者和总控不同家族的独立会话验收。无专属验收角色配置时，沿用本机 `interrogate reviewers` 的顺序，再用 `arena cross-judge pool` 按家族去重补位。重试遵守同一顺序与家族限制，禁止擅自换模型。无合格模型时标记为未验收。选模与证据详见[编排独立验收](../standard-multi-agent-delivery/SKILL.md#编排独立验收)。

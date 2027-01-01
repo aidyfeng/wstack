@@ -52,7 +52,7 @@ BREAKING CHANGE: 旧的会话记录在升级后失效，用户需重新登录
 
 **提交信息。** squash 默认取 PR 标题和正文（仓库设置 `PR_TITLE` 和 `PR_BODY`）。合并脚本不传 `--subject` 或 `--body`。PR 标题格式由统一质量入口校验。
 
-**一个 PR 一个 verifier。** 派发时指定 verifier，从首次评审到合并不换人。verifier 只能通过合并脚本将无冲突的 rebase 结果推回该 PR 分支，不手写代码，不推其他提交。评审通过后，builder 不再向该 PR 推送提交。确需改动时重新进入评审。
+**一个 PR 一个 verifier。** 派发时指定 verifier，从首次评审到合并不换人。verifier 只能通过合并脚本将无冲突的 rebase 结果推回该 PR 分支，不手写代码，不推其他提交。评审通过后确需补改时，builder 集中修复，按项目规则先对待推送版本复审，通过且获用户授权后再推送。
 
 **评审结论。** 首行写 `Verdict: PASS head=<完整 sha>` 或 `Verdict: CHANGES head=<完整 sha>`，再写分级意见和说明。更正时另发一条 Verdict，以最后一条为准。rebase 后用 `git range-diff` 比对补丁，无实质差异可沿用结论，否则重新评审。
 
@@ -96,6 +96,8 @@ git commit -m "..."             # 自动触发
 
 ## 代码评审
 
+日常修改、自测与验收默认不派发代码审查。用户明确要求时才提前审查。正式准备创建 PR 时，按 [PR 代码审查](../standard-multi-agent-delivery/SKILL.md#pr-代码审查)集中审查整份 PR，遵循项目更严格的 PR 规则。
+
 **设计与架构** —— 是否符合整体架构，职责是否单一，有没有不必要的依赖或循环依赖，有没有可复用的现有代码，有没有过度设计。
 
 涉及 DDD 后端时按 `standard-fastapi-ddd-backend` 逐项核对，建表与迁移时按 `standard-sqlalchemy-persistence` 逐项核对。业务功能测试通过不代替这两份技能里的检查。
@@ -124,9 +126,11 @@ git commit -m "..."             # 自动触发
 
 ## 自查
 
+开发者按改动范围自查及验证。代码审查的派发时机按上面的评审规则执行。
+
 1. `pre-commit run --all-files`，修完报出的问题。
 2. 按上面的清单过一遍变更。
 3. 给出问题与改进建议。
 4. 修完再扫，直到没有问题。
 5. 按 quality playbook 完成所需验证，报告实际证据与未验证项。
-6. 按提交信息规范提交。
+6. 获用户明确授权后按提交信息规范提交。推送和创建 PR 也须用户明确授权。
