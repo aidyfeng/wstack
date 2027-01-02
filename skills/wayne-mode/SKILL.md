@@ -65,6 +65,8 @@ description: >-
 
 提交说明、bugfix 步骤、pre-commit 的覆盖、PR 合并与评审分级以 `standard-dev-workflow` 为准。提交前用 pstack 的 `deslop`。评审前用 `no-comments`。PR 正文用 `technical-writing`。
 
-多任务垂直拆分、worktree 拓扑和跨家族模型路由以 `standard-multi-agent-delivery` 为准，从 [orchestration](playbooks/orchestration.md) 进入。日常迭代、试验和验收默认不触发代码审查，用户明确要求时才提前审查。正式准备创建 PR 时按 [PR 代码审查](../standard-multi-agent-delivery/SKILL.md#pr-代码审查)集中审查整份差异，已开 PR 后补改按项目规则先复审再推送。
+拆分任务、选择 worktree 和分配模型时，按 [orchestration](playbooks/orchestration.md) 执行。日常开发、切片交付、返修和集成由负责人自测。通过后即可继续。
 
-编排总控只调度、按已有证据初审并汇总。每个切片、返修及集成须由与实现者和总控不同家族的独立会话验收。无专属验收角色配置时，沿用本机 `interrogate reviewers` 的顺序，再用 `arena cross-judge pool` 按家族去重补位。重试遵守同一顺序与家族限制，禁止擅自换模型。无合格模型时标记为未验收。选模与证据详见[编排独立验收](../standard-multi-agent-delivery/SKILL.md#编排独立验收)。
+默认在准备创建 PR 时，按每个 PR 的最终完整差异评估风险。同一独立会话完成[编排独立验收](../standard-multi-agent-delivery/SKILL.md#编排独立验收)和[PR 代码审查](../standard-multi-agent-delivery/SKILL.md#pr-代码审查)。评审模型须与总控及所有实现者不同家族。没有合格模型时，标记为未验收。
+
+集中返修后统一复审，只复验受影响的部分。已开 PR 的补改先复审再推送。项目规定更严格或用户明确要求提前评审时，按指定时间和范围执行。
