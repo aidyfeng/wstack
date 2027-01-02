@@ -17,7 +17,10 @@ class OrchestrationCheckTests(unittest.TestCase):
         temp = tempfile.TemporaryDirectory()
         self.addCleanup(temp.cleanup)
         self.root = Path(temp.name)
-        for path in ("scripts/check.py", ENTRY, PLAYBOOK, DELIVERY, "skills/wayne-mode/SKILL.md"):
+        for path in (
+            "scripts/check.py", "README.md", ENTRY, PLAYBOOK, DELIVERY,
+            "skills/wayne-mode/SKILL.md", "skills/standard-dev-workflow/SKILL.md",
+        ):
             target = self.root / path
             target.parent.mkdir(parents=True, exist_ok=True)
             shutil.copyfile(ROOT / path, target)
@@ -41,9 +44,25 @@ class OrchestrationCheckTests(unittest.TestCase):
 
     def test_allows_prohibition_and_explicit_handoff(self):
         with (self.root / PLAYBOOK).open("a", encoding="utf-8") as file:
-            file.write("\n严禁总控跑回归。总控安排独立验收者跑回归。\n")
+            file.write(
+                "\n无需总控初审。严禁总控跑回归。用户明确要求提前验收时，总控安排独立评审者跑回归。"
+                "\n项目明确要求时，每个切片均须独立验收。禁止再派独立验收会话。\n"
+            )
         result = self.check()
         self.assertEqual(result.returncode, 0, result.stderr)
+
+    def test_rejects_controller_precheck(self):
+        for path, instruction in (
+            (ENTRY, "总控依据证据初审范围与契约。"),
+            (PLAYBOOK, "初审通过后回流合入当前特性分支。"),
+            (DELIVERY, "## 总控初审"),
+        ):
+            with self.subTest(path=path):
+                target = self.root / path
+                original = target.read_text(encoding="utf-8")
+                target.write_text(original + "\n" + instruction, encoding="utf-8")
+                self.assert_rejected("不得要求总控初审")
+                target.write_text(original, encoding="utf-8")
 
     def test_rejects_controller_acceptance(self):
         for instruction in (
@@ -88,13 +107,13 @@ class OrchestrationCheckTests(unittest.TestCase):
                     self.assert_rejected(message)
                     target.write_text(text, encoding="utf-8")
 
-    def test_review_boundary_keeps_acceptance_independent(self):
+    def test_acceptance_and_review_share_one_pr_gate(self):
         document = (self.root / DELIVERY).read_text(encoding="utf-8")
         review = document.partition("## PR 代码审查\n")[2].partition("\n## ")[0]
         for phase, required in (
-            ("日常迭代", ("实验页", "不派发", "复审")),
-            ("正式准备创建 PR", ("每个 PR", "完整差异", "风险")),
-            ("PR 审查阶段的返修", ("集中修复", "统一复审")),
+            ("日常迭代", ("实验页", "不派发独立验收", "代码审查", "自测通过后直接推进")),
+            ("正式准备创建 PR", ("每个 PR", "完整差异", "风险", "同一任务")),
+            ("PR 审查阶段的返修", ("集中修复", "统一复审", "只复验受影响")),
             ("已开 PR 后补改", ("先复审再推送", "项目规则")),
         ):
             with self.subTest(phase=phase):
@@ -103,8 +122,28 @@ class OrchestrationCheckTests(unittest.TestCase):
                 for fragment in required:
                     self.assertIn(fragment, row)
         acceptance = document.partition("## 编排独立验收\n")[2].partition("\n## ")[0]
-        for fragment in ("独立验收无需等待代码审查", "返修版本及集成版本", "均不同家族"):
+        for fragment in ("同一会话", "不另派验收任务", "均不同家族"):
             self.assertIn(fragment, acceptance)
+
+    def test_rejects_ungated_acceptance(self):
+        for path, instruction in (
+            (ENTRY, "每个切片及返修版本均须独立验收。"),
+            (PLAYBOOK, "集成后再派独立验收会话执行回归。"),
+            ("README.md", "日常迭代独立验收照常进行。"),
+            ("skills/wayne-mode/SKILL.md", "每个切片、返修及集成须由独立会话验收。"),
+            ("skills/standard-dev-workflow/SKILL.md", "独立验收无需等待代码审查。"),
+            (DELIVERY, "每个编排任务都必须独立验收。"),
+        ):
+            with self.subTest(path=path):
+                target = self.root / path
+                original = target.read_text(encoding="utf-8")
+                target.write_text(original + "\n" + instruction, encoding="utf-8")
+                self.assert_rejected("不得自动派发独立验收")
+                target.write_text(original, encoding="utf-8")
+
+    def test_rejects_separate_acceptance_task(self):
+        self.replace_line(DELIVERY, "主会话担任开发总控时", "代码审查后另派验收任务。")
+        self.assert_rejected("独立验收须与代码审查合并派发")
 
     def test_rejects_ungated_slice_review(self):
         with (self.root / PLAYBOOK).open("a", encoding="utf-8") as file:

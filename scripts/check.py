@@ -26,8 +26,11 @@ for folder in dirs:
 
 delivery = "standard-multi-agent-delivery/SKILL.md"
 acceptance = "编排独立验收"
-for path in ("orchestration/SKILL.md", "wayne-mode/playbooks/orchestration.md", delivery):
-    source = root / path
+for path in (
+    "README.md", "orchestration/SKILL.md", "wayne-mode/SKILL.md",
+    "wayne-mode/playbooks/orchestration.md", "standard-dev-workflow/SKILL.md", delivery,
+):
+    source = (repo if path == "README.md" else root) / path
     if not source.is_file():
         errors.append(f"{path}：缺少编排文档")
         continue
@@ -38,15 +41,25 @@ for path in ("orchestration/SKILL.md", "wayne-mode/playbooks/orchestration.md", 
             errors.append(f"{path}：缺少编排独立验收规则")
         elif not re.sub(r"<!--.*?-->", "", section[1], flags=re.S).strip():
             errors.append(f"{path}：编排独立验收规则缺少正文")
+        elif "同一会话" not in section[1] or "不另派验收任务" not in section[1]:
+            errors.append(f"{path}：独立验收须与代码审查合并派发")
         low_risk = re.search(r"^\|\s*`?Low`?\s*\|[^\n]*", document, re.M)
         if not low_risk or f"](#{acceptance})" not in low_risk[0]:
             errors.append(f"{path}：低风险行须链接独立验收规则")
     else:
-        reference = "../" * path.count("/") + delivery
+        reference = ("skills/" if path == "README.md" else "../" * path.count("/")) + delivery
         if f"]({reference}#{acceptance})" not in document:
             errors.append(f"{path}：未链接编排独立验收规则")
         if f"]({reference}#pr-代码审查)" not in document:
             errors.append(f"{path}：未链接 PR 代码审查规则")
+    # shortcut: 只匹配已知的逐次派验指令，新增反例时补充样本。
+    if re.search(
+        r"独立验收(?:照常进行|无需等待代码审查)|每个编排任务都必须独立验收"
+        r"|(?<!明确要求时，)(?:每个|各)切片[^。；\n]*(?:均须独立验收|[均须]由[^。；\n]*独立会话验收|派独立会话验收)"
+        r"|派发每个切片、返修和集成的验收|(?<!禁止)(?<!不得)(?<!不)再派独立验收(?:者|会话)",
+        document,
+    ):
+        errors.append(f"{path}：日常迭代不得自动派发独立验收")
     # shortcut: 拦截已知的切片自动审查句式，新反例通过样本补充。
     if re.search(
         r"通过后按(?:切片)?风险等级[^。；\n]*(?:派发代码审查|新起独立对抗审查)"
@@ -54,6 +67,8 @@ for path in ("orchestration/SKILL.md", "wayne-mode/playbooks/orchestration.md", 
         document,
     ):
         errors.append(f"{path}：日常切片交付不得自动派发代码审查")
+    if re.search(r"(?<!无需)(?<!不需要)总控(?:依据证据|按[^，。；\n]*证据|负责)?初审|初审通过后|初审通过的切片", document):
+        errors.append(f"{path}：日常交付不得要求总控初审")
     # shortcut: 只识别已知的总控代验句式，出现新反例时补样本。
     if re.search(
         r"(?<!严禁)(?<!禁止)(?<!不得)总控"

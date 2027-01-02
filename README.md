@@ -2,9 +2,11 @@
 
 质量门与验证从 [quality playbook](skills/wayne-mode/playbooks/quality.md) 进入，开发任务隔离与多 Agent 协同交付从 [orchestration playbook](skills/wayne-mode/playbooks/orchestration.md) 进入。wstack 保存通用通过条件，项目保存检查命令和真实应用验证入口。`wayne-mode` 叠在 `poteto-mode` 之上运行，两层同时生效；本插件不包含 pstack，会话里未注入时先查找并读取已安装 pstack 的 `poteto-mode/SKILL.md`，读取失败时降级为仅按本插件规范继续，但无论底层是否可用，命中领域任务都按 `wayne-mode` 路由表叠加对应 standard skill。
 
-编排总控调度、按已有证据初审并汇总。各切片、返修及集成均由与总控和实现者不同家族的独立会话验收。未配置专属验收角色时，按本机 `interrogate reviewers` 顺序选模，再以 `arena cross-judge pool` 按家族去重补位。重试沿用同一顺序和家族限制，禁止擅自换模型。无合格模型时标记为未验收。详见[编排独立验收](skills/standard-multi-agent-delivery/SKILL.md#编排独立验收)。
+开发负责人自测切片和返修。集成时，由开发或集成负责人自测主流程。自测通过后即可继续，无需等总控批准。
 
-日常小改、自测和真机试验默认不派发代码审查或复审，独立验收照常进行。正式准备创建 PR 时，集中审查每个 PR 的最终完整差异。用户明确要求时才提前审查。已开 PR 后补改按项目规则先复审再推送。见 [PR 代码审查](skills/standard-multi-agent-delivery/SKILL.md#pr-代码审查)。
+默认只在准备创建 PR 时安排独立评审。总控按每个 PR 的完整差异评估风险，选择与总控及所有实现者不同家族的模型。同一评审会话完成[编排独立验收](skills/standard-multi-agent-delivery/SKILL.md#编排独立验收)和[PR 代码审查](skills/standard-multi-agent-delivery/SKILL.md#pr-代码审查)。
+
+开发负责人集中修复问题，评审者复审时只复验受影响的部分。已开 PR 的补改先复审再推送。项目另有更严格的规定，或用户明确要求提前评审时，按相应要求执行。
 
 ## 安装与卸载
 
@@ -34,7 +36,7 @@ Cursor、Grok Build 和仅用 Skills CLI 安装的客户端保留按需技能加
 
 | skill | 何时用 |
 | --- | --- |
-| [`orchestration`](skills/orchestration/SKILL.md) | 让主会话担任开发总控，分派开发 thread 与 worktree，安排异族模型独立验收并汇总交付 |
+| [`orchestration`](skills/orchestration/SKILL.md) | 主会话拆分任务，分配开发会话和 worktree，安排 PR 评审并汇总结果 |
 | `standard-api-security-baseline` | Web/API 安全基线：会话、越权、CORS、密钥、限流、PII |
 | `standard-celery-task-queue` | Celery worker：超时、重试、幂等、fork 后的数据库连接 |
 | `standard-code-conventions` | Python + TypeScript 命名、风格、仓库文件、结构化日志 |
