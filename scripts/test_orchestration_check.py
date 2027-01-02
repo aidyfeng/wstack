@@ -45,7 +45,7 @@ class OrchestrationCheckTests(unittest.TestCase):
     def test_allows_prohibition_and_explicit_handoff(self):
         with (self.root / PLAYBOOK).open("a", encoding="utf-8") as file:
             file.write(
-                "\n无需总控初审。严禁总控跑回归。用户明确要求提前验收时，总控安排独立评审者跑回归。"
+                "\n无需总控初审。总控不得初审。取消总控初审。严禁总控跑回归。用户明确要求提前验收时，总控安排独立评审者跑回归。"
                 "\n项目明确要求时，每个切片均须独立验收。禁止再派独立验收会话。\n"
             )
         result = self.check()
@@ -53,7 +53,12 @@ class OrchestrationCheckTests(unittest.TestCase):
 
     def test_rejects_controller_precheck(self):
         for path, instruction in (
-            (ENTRY, "总控依据证据初审范围与契约。"),
+            ("README.md", "编排总控调度、按已有证据初审并汇总。"),
+            (ENTRY, "总控依据已有交付证据初审范围与契约。"),
+            (ENTRY, "总控只调度、初审、安排返修和汇总证据。"),
+            ("skills/wayne-mode/SKILL.md", "编排总控只调度、按已有证据初审并汇总。"),
+            (PLAYBOOK, "总控依据已有交付证据初审范围、契约与跨切片冲突。"),
+            (DELIVERY, "总控按交付证据做范围和契约初审，安排返修和独立复验。"),
             (PLAYBOOK, "初审通过后回流合入当前特性分支。"),
             (DELIVERY, "## 总控初审"),
         ):
@@ -142,7 +147,7 @@ class OrchestrationCheckTests(unittest.TestCase):
                 target.write_text(original, encoding="utf-8")
 
     def test_rejects_separate_acceptance_task(self):
-        self.replace_line(DELIVERY, "主会话担任开发总控时", "代码审查后另派验收任务。")
+        self.replace_line(DELIVERY, "主会话担任开发总控时", "<!-- 同一会话 不另派验收任务 -->代码审查后另派验收任务。")
         self.assert_rejected("独立验收须与代码审查合并派发")
 
     def test_rejects_ungated_slice_review(self):

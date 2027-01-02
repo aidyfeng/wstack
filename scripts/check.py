@@ -34,12 +34,12 @@ for path in (
     if not source.is_file():
         errors.append(f"{path}：缺少编排文档")
         continue
-    document = source.read_text(encoding="utf-8")
+    document = re.sub(r"<!--.*?-->", "", source.read_text(encoding="utf-8"), flags=re.S)
     if path == delivery:
         section = re.search(rf"^## {acceptance}[ \t]*\n(.*?)(?=^#{{1,2}} |\Z)", document, re.M | re.S)
         if not section:
             errors.append(f"{path}：缺少编排独立验收规则")
-        elif not re.sub(r"<!--.*?-->", "", section[1], flags=re.S).strip():
+        elif not section[1].strip():
             errors.append(f"{path}：编排独立验收规则缺少正文")
         elif "同一会话" not in section[1] or "不另派验收任务" not in section[1]:
             errors.append(f"{path}：独立验收须与代码审查合并派发")
@@ -67,7 +67,13 @@ for path in (
         document,
     ):
         errors.append(f"{path}：日常切片交付不得自动派发代码审查")
-    if re.search(r"(?<!无需)(?<!不需要)总控(?:依据证据|按[^，。；\n]*证据|负责)?初审|初审通过后|初审通过的切片", document):
+    # shortcut: 只检查同一分句中的初审要求，出现新句式时补样本。
+    if re.search(
+        r"(?<!不需要)(?<!无需|取消|不设|禁止|不得|严禁)总控"
+        r"(?!不需要|无需|取消|不设|禁止|不得|严禁)[^，。；\n]*初审"
+        r"|初审通过后|初审通过的切片",
+        document,
+    ):
         errors.append(f"{path}：日常交付不得要求总控初审")
     # shortcut: 只识别已知的总控代验句式，出现新反例时补样本。
     if re.search(
